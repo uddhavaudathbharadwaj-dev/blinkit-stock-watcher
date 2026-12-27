@@ -1,0 +1,36 @@
+name: Test Discord notification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send-test-dm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Send test Discord DM
+        run: |
+          python - <<'PY'
+          from src.notifier import send_discord_dm
+
+          ok = send_discord_dm(
+              "✅ Blinkit Stock Watcher: Discord connection test successful! "
+              "Your bot can send you direct messages."
+          )
+          if not ok:
+              raise SystemExit("Discord test failed. Check the workflow logs.")
+          print("Discord test DM sent successfully.")
+          PY
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_USER_ID: ${{ secrets.DISCORD_USER_ID }}
