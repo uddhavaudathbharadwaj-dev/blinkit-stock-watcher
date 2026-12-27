@@ -8,6 +8,7 @@ from src.config import load_config
 from src.inventory import StockStatus, check_product
 from src.notifier import send_discord_dm
 from src.state import load_state, save_state
+from src.transitions import should_notify_restock
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 LOG = logging.getLogger("stock-watcher")
@@ -30,8 +31,7 @@ def main() -> None:
 
         LOG.info("%s: %s (%s)", product["name"], current, result.detail)
 
-        # Only a confirmed OUT_OF_STOCK -> IN_STOCK transition triggers an alert.
-        if previous == StockStatus.OUT_OF_STOCK.value and current == StockStatus.IN_STOCK.value:
+        if should_notify_restock(previous, current):
             message = (
                 f"🟢 Restock detected: {product['name']}\n"
                 f"Pincode: {config['pincode']}\n"
